@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>旅行记账 · 皮</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#fdf5f3;--card:#ffffff;--border:#f0ddd8;--text:#1a1a1a;--muted:#aa7a70;
+    --accent:#c84b31;--accent-bg:#fdf0ed;--radius:14px;--radius-sm:8px;
+    --shared:#4a7c59;--shared-bg:#eef5f1;
+  }
+  body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .header{background:var(--accent);color:#fff;padding:1.2rem 1rem 0;position:sticky;top:0;z-index:10}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem}
+  .header-title{font-size:18px;font-weight:700}
+  .header-sub{font-size:12px;opacity:0.6;margin-top:2px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff}
+  .tabs{display:flex}
+  .tab{flex:1;padding:10px 0 12px;font-size:13px;color:rgba(255,255,255,0.5);text-align:center;cursor:pointer;border-bottom:2px solid transparent;font-weight:500}
+  .tab.active{color:#fff;border-bottom:2px solid #fff}
+  .content{padding:1rem;max-width:480px;margin:0 auto}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+  .stat-full{grid-column:1/-1}
+  .stat{background:var(--card);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border)}
+  .stat-label{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+  .stat-value{font-size:22px;font-weight:700;color:var(--accent)}
+  .stat-value.shared{color:var(--shared)}
+  .form-card{background:var(--card);border-radius:var(--radius);padding:1rem;border:1px solid var(--border);margin-bottom:1rem}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500}
+  .field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:15px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+  .field input:focus,.field select:focus{border-color:var(--accent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .add-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.15s}
+  .add-btn:active{opacity:0.75}
+  .section{display:none}.section.active{display:block}
+  .record{background:var(--card);border-radius:var(--radius);padding:13px 14px;border:1px solid var(--border);margin-bottom:8px;position:relative}
+  .record.is-shared{border-left:3px solid var(--shared)}
+  .record-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+  .record-desc{font-size:15px;font-weight:500;flex:1;padding-right:8px}
+  .record-amount{font-size:16px;font-weight:700;color:var(--accent)}
+  .record-amount.shared{color:var(--shared)}
+  .record-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .badge{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;background:#f0ede6;color:#888}
+  .badge-personal{background:var(--accent-bg);color:var(--accent)}
+  .badge-shared{background:var(--shared-bg);color:var(--shared)}
+  .record-date{font-size:11px;color:var(--muted)}
+  .del-btn{position:absolute;top:10px;right:10px;background:none;border:none;color:#ccc;font-size:18px;cursor:pointer;padding:2px 4px}
+  .del-btn:active{color:#e74c3c}
+  .empty{text-align:center;color:var(--muted);padding:3rem 0;font-size:14px}
+  .settle-card{background:var(--card);border-radius:var(--radius);padding:1rem;border:1px solid var(--border);margin-bottom:10px}
+  .settle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .settle-row:last-child{border-bottom:none}
+  .settle-label{color:var(--muted)}
+  .settle-val{font-weight:700;color:var(--accent)}
+  .settle-val.shared{color:var(--shared)}
+  .settle-val.green{color:#2e7d32}
+  .result-box{border-radius:var(--radius);padding:16px;margin-bottom:1rem;font-size:14px;line-height:1.8}
+  .result-box.good{background:var(--shared-bg);color:var(--shared)}
+  .result-box.owe{background:#fff8e1;color:#795500}
+  .result-box .big{font-size:22px;font-weight:700;display:block;margin-top:4px}
+  .city-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:1rem 0 8px}
+  .city-name{font-size:13px;font-weight:700;margin-bottom:8px}
+  .divider{height:1px;background:var(--border);margin:8px 0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="header-title">旅行记账 · 皮</div>
+      <div class="header-sub">美国行 · 6月20日—7月16日</div>
+    </div>
+    <div class="avatar">皮</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('add')">记录</div>
+    <div class="tab" onclick="switchTab('list')">明细</div>
+    <div class="tab" onclick="switchTab('settle')">结算</div>
+  </div>
+</div>
+
+<div class="content">
+  <div id="tab-add" class="section active">
+    <div style="margin-top:0.25rem" class="stat-grid">
+      <div class="stat stat-full">
+        <div class="stat-label">我总共付了</div>
+        <div class="stat-value" id="s-total">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">我个人花销</div>
+        <div class="stat-value" id="s-personal">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">我垫付共同</div>
+        <div class="stat-value shared" id="s-shared">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">徐应还我</div>
+        <div class="stat-value shared" id="s-owed">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">我实际花费</div>
+        <div class="stat-value" id="s-real">$0.00</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="field">
+        <label>描述</label>
+        <input id="f-desc" type="text" placeholder="午餐、地铁、博物馆门票…">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>金额（$）</label>
+          <input id="f-amount" type="number" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>日期</label>
+          <select id="f-date"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>城市</label>
+          <select id="f-city">
+            <option>纽约</option>
+            <option>波士顿</option>
+            <option>芝加哥</option>
+            <option>华盛顿</option>
+            <option>圣路易</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>类别</label>
+          <select id="f-cat">
+            <option value="餐饮">🍜 餐饮</option>
+            <option value="地铁">🚇 地铁</option>
+            <option value="出租">🚕 出租</option>
+            <option value="机票">✈️ 机票</option>
+            <option value="火车票">🚆 火车票</option>
+            <option value="巴士">🚌 巴士</option>
+            <option value="住宿">🏨 住宿</option>
+            <option value="门票">🎫 门票</option>
+            <option value="购物">🛍 购物</option>
+            <option value="其他">📦 其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>类型</label>
+        <select id="f-type">
+          <option value="personal">个人花销（只算我的）</option>
+          <option value="shared">共同花销（我垫付，徐还一半）</option>
+        </select>
+      </div>
+      <button class="add-btn" onclick="addRecord()">＋ 添加记录</button>
+    </div>
+  </div>
+
+  <div id="tab-list" class="section">
+    <div id="record-list" style="margin-top:0.25rem"></div>
+  </div>
+
+  <div id="tab-settle" class="section">
+    <div style="margin-top:0.25rem">
+      <div id="result-box" class="result-box good">暂无记录</div>
+      <div class="settle-card">
+        <div class="settle-row"><span class="settle-label">我总共付出</span><span class="settle-val" id="t-total">$0.00</span></div>
+        <div class="divider"></div>
+        <div class="settle-row"><span class="settle-label">其中：个人花销</span><span class="settle-val" id="t-personal">$0.00</span></div>
+        <div class="settle-row"><span class="settle-label">其中：垫付共同</span><span class="settle-val shared" id="t-shared">$0.00</span></div>
+        <div class="divider"></div>
+        <div class="settle-row"><span class="settle-label">徐应还我（共同÷2）</span><span class="settle-val shared" id="t-owed">$0.00</span></div>
+        <div class="settle-row"><span class="settle-label">我实际花费</span><span class="settle-val green" id="t-real">$0.00</span></div>
+      </div>
+      <div class="city-title">按城市汇总</div>
+      <div id="city-breakdown"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let records=JSON.parse(localStorage.getItem('trip_pi_v2')||'[]');
+
+function buildDates(){
+  const sel=document.getElementById('f-date');
+  const start=new Date('2026-06-20');
+  const end=new Date('2026-07-16');
+  const today=new Date();
+  today.setHours(0,0,0,0);
+  let defaultVal='';
+  for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+    const val=d.toISOString().slice(0,10);
+    const label=(d.getMonth()+1)+'月'+d.getDate()+'日';
+    const opt=document.createElement('option');
+    opt.value=val;opt.textContent=label;
+    sel.appendChild(opt);
+    if(!defaultVal&&d>=today)defaultVal=val;
+  }
+  sel.value=defaultVal||sel.options[sel.options.length-1].value;
+}
+
+function save(){localStorage.setItem('trip_pi_v2',JSON.stringify(records));}
+function fmt(n){return '$'+n.toFixed(2);}
+
+function calcStats(){
+  let total=0,personal=0,shared=0;
+  records.forEach(r=>{
+    total+=r.amount;
+    if(r.type==='personal')personal+=r.amount;
+    else shared+=r.amount;
+  });
+  return{total,personal,shared,owed:shared/2,real:total-shared/2};
+}
+
+function addRecord(){
+  const desc=document.getElementById('f-desc').value.trim();
+  const amount=parseFloat(document.getElementById('f-amount').value);
+  const date=document.getElementById('f-date').value;
+  const city=document.getElementById('f-city').value;
+  const cat=document.getElementById('f-cat').value;
+  const type=document.getElementById('f-type').value;
+  if(!desc||isNaN(amount)||amount<=0){alert('请填写描述和金额');return;}
+  records.push({id:Date.now(),desc,amount,date,city,cat,type});
+  save();
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-amount').value='';
+  renderStats();
+}
+
+function deleteRecord(id){
+  if(!confirm('删除这条记录？'))return;
+  records=records.filter(r=>r.id!==id);
+  save();renderStats();renderList();
+}
+
+function renderStats(){
+  const s=calcStats();
+  document.getElementById('s-total').textContent=fmt(s.total);
+  document.getElementById('s-personal').textContent=fmt(s.personal);
+  document.getElementById('s-shared').textContent=fmt(s.shared);
+  document.getElementById('s-owed').textContent=fmt(s.owed);
+  document.getElementById('s-real').textContent=fmt(s.real);
+}
+
+function renderList(){
+  const el=document.getElementById('record-list');
+  if(!records.length){el.innerHTML='<div class="empty">还没有记录<br>在「记录」页添加第一笔</div>';return;}
+  const sorted=[...records].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  el.innerHTML=sorted.map(r=>`
+    <div class="record${r.type==='shared'?' is-shared':''}">
+      <button class="del-btn" onclick="deleteRecord(${r.id})">×</button>
+      <div class="record-top">
+        <div class="record-desc">${r.desc}</div>
+        <div class="record-amount${r.type==='shared'?' shared':''}">${fmt(r.amount)}</div>
+      </div>
+      <div class="record-meta">
+        <span class="badge ${r.type==='shared'?'badge-shared':'badge-personal'}">${r.type==='shared'?'共同':'个人'}</span>
+        <span class="badge">${r.cat}</span>
+        <span class="badge">${r.city}</span>
+        <span class="record-date">${r.date.slice(5).replace('-','月')+'日'}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderSettle(){
+  const s=calcStats();
+  document.getElementById('t-total').textContent=fmt(s.total);
+  document.getElementById('t-personal').textContent=fmt(s.personal);
+  document.getElementById('t-shared').textContent=fmt(s.shared);
+  document.getElementById('t-owed').textContent=fmt(s.owed);
+  document.getElementById('t-real').textContent=fmt(s.real);
+
+  const rb=document.getElementById('result-box');
+  if(!records.length){rb.textContent='暂无记录';rb.className='result-box good';return;}
+  rb.className='result-box owe';
+  rb.innerHTML=`我垫付了共同花销 ${fmt(s.shared)}<br>徐应还我<span class="big">${fmt(s.owed)}</span>我实际花费 ${fmt(s.real)}`;
+
+  const cities={};
+  records.forEach(r=>{
+    if(!cities[r.city])cities[r.city]={total:0,personal:0,shared:0};
+    cities[r.city].total+=r.amount;
+    if(r.type==='personal')cities[r.city].personal+=r.amount;
+    else cities[r.city].shared+=r.amount;
+  });
+  document.getElementById('city-breakdown').innerHTML=Object.entries(cities).map(([city,d])=>`
+    <div class="settle-card">
+      <div class="city-name">${city}</div>
+      <div class="settle-row"><span class="settle-label">小计</span><span class="settle-val">${fmt(d.total)}</span></div>
+      <div class="settle-row"><span class="settle-label">个人</span><span class="settle-val">${fmt(d.personal)}</span></div>
+      <div class="settle-row"><span class="settle-label">共同（垫付）</span><span class="settle-val shared">${fmt(d.shared)}</span></div>
+    </div>`).join('');
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',['add','list','settle'][i]===t);
+  });
+  document.querySelectorAll('.section').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='list')renderList();
+  if(t==='settle')renderSettle();
+}
+
+buildDates();
+renderStats();
+</script>
+</body>
+</html>
